@@ -13,17 +13,77 @@ from datetime import date, timedelta, time
 
 # ── CONFIG — change password to yours ──────────────────
 DB_CONFIG = {
-    "host":     "localhost",
+    "host":     "monorail.proxy.rlwy.net",
+    "port":     52991,
     "user":     "root",
-    "password": "Palakrishu22",   # <-- change this
-    "database": "moviebooking_db"
+    "password": "yfPCOWCTDwawplmVzTveYjGmgzUUeWrR",
+    "database": "railway"
 }
 # ────────────────────────────────────────────────────────
 
 fake = Faker('en_IN')   # Indian locale for realistic names/cities
+
+# Create tables on Railway MySQL
+conn = mysql.connector.connect(**DB_CONFIG)
+cursor_setup = conn.cursor()
+cursor_setup.execute("""
+CREATE TABLE IF NOT EXISTS movies (
+    movie_id INT PRIMARY KEY AUTO_INCREMENT,
+    title VARCHAR(150) NOT NULL,
+    genre VARCHAR(50),
+    language VARCHAR(30),
+    duration_mins INT,
+    release_date DATE,
+    rating DECIMAL(3,1)
+)""")
+cursor_setup.execute("""
+CREATE TABLE IF NOT EXISTS theatres (
+    theatre_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    city VARCHAR(50),
+    total_seats INT
+)""")
+cursor_setup.execute("""
+CREATE TABLE IF NOT EXISTS shows (
+    show_id INT PRIMARY KEY AUTO_INCREMENT,
+    movie_id INT,
+    theatre_id INT,
+    show_date DATE,
+    show_time TIME,
+    ticket_price DECIMAL(8,2),
+    available_seats INT,
+    FOREIGN KEY (movie_id) REFERENCES movies(movie_id),
+    FOREIGN KEY (theatre_id) REFERENCES theatres(theatre_id)
+)""")
+cursor_setup.execute("""
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(15),
+    city VARCHAR(50),
+    joined_date DATE
+)""")
+cursor_setup.execute("""
+CREATE TABLE IF NOT EXISTS bookings (
+    booking_id INT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT,
+    show_id INT,
+    seats_booked INT,
+    total_amount DECIMAL(10,2),
+    booking_date DATE,
+    status ENUM('Confirmed','Cancelled','Pending') DEFAULT 'Confirmed',
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (show_id) REFERENCES shows(show_id)
+)""")
+conn.commit()
+cursor_setup.close()
+conn.close()
+print("✅ Tables created on Railway MySQL!")
+
 conn = mysql.connector.connect(**DB_CONFIG)
 cursor = conn.cursor()
-print("✅ Connected to MySQL!\n")
+print("✅ Connected to Railway MySQL!\n")
 
 # ── 1. MOVIES (50 rows) ─────────────────────────────────
 movies_data = [
@@ -201,4 +261,5 @@ print(f"\n   TOTAL ROWS  → {total:,} rows ✅")
 
 cursor.close()
 conn.close()
-print("\n🎬 Done! Your moviebooking_db is fully populated.")
+print("\nDone! Your moviebooking_db is fully populated.")
+

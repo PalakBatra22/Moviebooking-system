@@ -10,11 +10,11 @@ from tkinter import ttk, messagebox
 
 # ── CONFIG — same password as before ───────────────────
 DB_CONFIG = {
-    "host":     "localhost",
+    "host":     "monorail.proxy.rlwy.net",
+    "port":     52991,
     "user":     "root",
-    "password": "Palakrishu22"
-    "",   # <-- change this
-    "database": "moviebooking_db"
+    "password": "yfPCOWCTDwawplmVzTveYjGmgzUUeWrR",
+    "database": "railway"
 }
 # ────────────────────────────────────────────────────────
 
@@ -555,3 +555,5 @@ def make_table(parent, columns, rows):
 if __name__ == "__main__":
     app = MovieBookingApp()
     app.mainloop()
+
+    
