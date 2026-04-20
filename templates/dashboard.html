@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_style %}
+<style>
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .chart-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-box-full {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .chart-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .chart-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .legend-sq {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card fade-up" style="--accent-color:#e8b84b">
+    <div class="stat-icon">▶</div>
+    <div class="stat-value">{{ total_movies }}</div>
+    <div class="stat-label">Total Movies</div>
+  </div>
+  <div class="stat-card fade-up" style="--accent-color:#4a9eff">
+    <div class="stat-icon">◎</div>
+    <div class="stat-value">{{ total_customers }}</div>
+    <div class="stat-label">Customers</div>
+  </div>
+  <div class="stat-card fade-up" style="--accent-color:#2ecc8a">
+    <div class="stat-icon">◆</div>
+    <div class="stat-value">{{ total_bookings }}</div>
+    <div class="stat-label">Confirmed Bookings</div>
+  </div>
+  <div class="stat-card fade-up" style="--accent-color:#e8b84b">
+    <div class="stat-icon">₹</div>
+    <div class="stat-value">{{ "%.0f"|format(total_revenue|float) }}</div>
+    <div class="stat-label">Revenue (₹)</div>
+  </div>
+  <div class="stat-card fade-up" style="--accent-color:#e03c52">
+    <div class="stat-icon">◉</div>
+    <div class="stat-value">{{ total_shows }}</div>
+    <div class="stat-label">Shows</div>
+  </div>
+  <div class="stat-card fade-up" style="--accent-color:#7c6ff7">
+    <div class="stat-icon">◈</div>
+    <div class="stat-value">{{ total_theatres }}</div>
+    <div class="stat-label">Theatres</div>
+  </div>
+</div>
+
+<!-- Charts Row 1: Doughnut + Bar -->
+<div class="charts-grid">
+
+  <!-- Chart 1: Booking Status Doughnut -->
+  <div class="chart-box">
+    <div class="chart-label">Booking Status</div>
+    <div class="chart-sub">All-time distribution</div>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-sq" style="background:#2ecc8a"></span>Confirmed</span>
+      <span class="legend-item"><span class="legend-sq" style="background:#e03c52"></span>Cancelled</span>
+      <span class="legend-item"><span class="legend-sq" style="background:#e8b84b"></span>Pending</span>
+    </div>
+    <div style="position:relative; height:220px;">
+      <canvas id="statusChart"
+        role="img"
+        aria-label="Doughnut chart showing booking status distribution.">
+        Booking status breakdown.
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: Revenue by Genre -->
+  <div class="chart-box">
+    <div class="chart-label">Revenue by Genre</div>
+    <div class="chart-sub">In lakhs (₹) — confirmed bookings</div>
+    <div class="chart-legend">
+      <span class="legend-item"><span class="legend-sq" style="background:#4a9eff"></span>Revenue</span>
+    </div>
+    <div style="position:relative; height:220px;">
+      <canvas id="genreChart"
+        role="img"
+        aria-label="Bar chart of revenue by movie genre.">
+        Revenue per genre.
+      </canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Chart 3: Monthly Trend (full width) -->
+<div class="chart-box-full">
+  <div class="chart-label">Monthly Booking Trend — 2023</div>
+  <div class="chart-sub">Confirmed vs Cancelled bookings per month</div>
+  <div class="chart-legend">
+    <span class="legend-item"><span class="legend-sq" style="background:#2ecc8a"></span>Confirmed</span>
+    <span class="legend-item" style="display:flex;align-items:center;gap:6px">
+      <span style="width:18px;height:2px;background:#e03c52;display:inline-block;border-top:2px dashed #e03c52"></span>
+      <span style="font-size:0.75rem;color:var(--muted)">Cancelled</span>
+    </span>
+  </div>
+  <div style="position:relative; height:220px;">
+    <canvas id="trendChart"
+      role="img"
+      aria-label="Line chart of confirmed and cancelled bookings across 2023.">
+      Monthly booking trends for 2023.
+    </canvas>
+  </div>
+</div>
+
+<!-- Chart 4: Top Movies (full width) -->
+<div class="chart-box-full">
+  <div class="chart-label">Top 8 Movies by Bookings</div>
+  <div class="chart-sub">Confirmed bookings count</div>
+  <div class="chart-legend">
+    <span class="legend-item"><span class="legend-sq" style="background:#7c6ff7"></span>Bookings</span>
+  </div>
+  <div style="position:relative; height:320px;">
+    <canvas id="moviesChart"
+      role="img"
+      aria-label="Horizontal bar chart of top 8 movies by confirmed bookings.">
+      Top movies ranked by confirmed bookings.
+    </canvas>
+  </div>
+</div>
+
+<!-- Recent Bookings Table -->
+<div class="table-card">
+  <div class="table-header">
+    <h3>Recent Bookings</h3>
+    <a href="/bookings" class="btn btn-outline btn-sm">View All →</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#ID</th><th>Customer</th><th>Movie</th>
+          <th>Show Date</th><th>Seats</th><th>Amount</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in recent_bookings %}
+        <tr>
+          <td>#{{ b.booking_id }}</td>
+          <td style="font-family:'DM Sans',sans-serif">{{ b.customer }}</td>
+          <td style="font-family:'DM Sans',sans-serif; color:var(--gold)">{{ b.movie }}</td>
+          <td>{{ b.show_date }}</td>
+          <td>{{ b.seats_booked }}</td>
+          <td>₹{{ "%.2f"|format(b.total_amount|float) }}</td>
+          <td>
+            {% if b.status == 'Confirmed' %}
+              <span class="badge badge-confirmed">{{ b.status }}</span>
+            {% elif b.status == 'Cancelled' %}
+              <span class="badge badge-cancelled">{{ b.status }}</span>
+            {% else %}
+              <span class="badge badge-pending">{{ b.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_script %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  /* ── Data from Flask/Jinja ── */
+  const statusLabels    = {{ status_labels | tojson }};
+  const statusData      = {{ status_data   | tojson }};
+  const genreLabels     = {{ genre_labels  | tojson }};
+  const genreRevenue    = {{ genre_revenue | tojson }};
+  const trendLabels     = {{ trend_labels    | tojson }};
+  const trendConfirmed  = {{ trend_confirmed | tojson }};
+  const trendCancelled  = {{ trend_cancelled | tojson }};
+  const moviesLabels    = {{ movies_labels | tojson }};
+  const moviesData      = {{ movies_data   | tojson }};
+
+  const gridColor  = 'rgba(255,255,255,0.06)';
+  const tickColor  = '#7a7a9a';
+  const baseFont   = { size: 11, family: "'DM Mono', monospace" };
+
+  /* ── Chart 1: Status Doughnut ── */
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statusLabels,
+      datasets: [{
+        data: statusData,
+        backgroundColor: ['#2ecc8a', '#e03c52', '#e8b84b'],
+        borderColor: '#111118',
+        borderWidth: 3,
+        hoverOffset: 8
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  /* ── Chart 2: Genre Revenue Bar ── */
+  new Chart(document.getElementById('genreChart'), {
+    type: 'bar',
+    data: {
+      labels: genreLabels,
+      datasets: [{
+        label: 'Revenue (₹ Lakhs)',
+        data: genreRevenue,
+        backgroundColor: 'rgba(74,158,255,0.7)',
+        borderColor: '#4a9eff',
+        borderWidth: 1,
+        borderRadius: 4,
+        hoverBackgroundColor: '#4a9eff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: tickColor, font: { size: 10 } }
+        },
+        y: {
+          grid: { color: gridColor },
+          ticks: {
+            color: tickColor, font: baseFont,
+            callback: v => '₹' + v + 'L'
+          }
+        }
+      }
+    }
+  });
+
+  /* ── Chart 3: Monthly Trend Line ── */
+  new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels: trendLabels,
+      datasets: [
+        {
+          label: 'Confirmed',
+          data: trendConfirmed,
+          borderColor: '#2ecc8a',
+          backgroundColor: 'rgba(46,204,138,0.1)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#2ecc8a',
+          borderWidth: 2
+        },
+        {
+          label: 'Cancelled',
+          data: trendCancelled,
+          borderColor: '#e03c52',
+          backgroundColor: 'transparent',
+          borderDash: [5, 4],
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: '#e03c52',
+          borderWidth: 2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: tickColor, font: baseFont, autoSkip: false }
+        },
+        y: {
+          grid: { color: gridColor },
+          ticks: { color: tickColor, font: baseFont }
+        }
+      }
+    }
+  });
+
+  /* ── Chart 4: Top Movies Horizontal Bar ── */
+  new Chart(document.getElementById('moviesChart'), {
+    type: 'bar',
+    data: {
+      labels: moviesLabels,
+      datasets: [{
+        label: 'Confirmed Bookings',
+        data: moviesData,
+        backgroundColor: moviesData.map((_, i) =>
+          `rgba(124,111,247,${0.9 - i * 0.08})`
+        ),
+        borderColor: '#7c6ff7',
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { color: gridColor },
+          ticks: { color: tickColor, font: baseFont }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#c8c8e0', font: { size: 12, family: "'DM Sans', sans-serif" } }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}

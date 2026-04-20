@@ -1,4 +1,2 @@
-customtkinter
-mysql-connector-python
-faker
-pillow
+flask==3.0.3
+mysql-connector-python==8.4.0

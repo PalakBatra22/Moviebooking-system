@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Movies{% endblock %}
+{% block page_title %}Movies{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-gold" onclick="openModal('addMovieModal')">+ Add Movie</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Search & Filter -->
+<form method="GET" action="/movies">
+  <div class="search-row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search title, genre, language..." style="min-width:280px">
+    <select name="genre">
+      <option value="">All Genres</option>
+      {% for g in genres %}
+      <option value="{{ g }}" {% if selected_genre == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-gold">Search</button>
+    {% if q or selected_genre %}
+    <a href="/movies" class="btn btn-outline">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-header">
+    <h3>All Movies <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans'">({{ movies|length }} found)</span></h3>
+  </div>
+
+  {% if movies %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Genre</th>
+          <th>Language</th>
+          <th>Duration</th>
+          <th>Release Date</th>
+          <th>Rating</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in movies %}
+        <tr>
+          <td>{{ m.movie_id }}</td>
+          <td style="font-family:'DM Sans',sans-serif; font-weight:600; color:var(--gold)">{{ m.title }}</td>
+          <td style="font-family:'DM Sans',sans-serif">
+            <span style="background:rgba(232,184,75,0.1);padding:2px 8px;border-radius:4px;font-size:0.78rem">{{ m.genre }}</span>
+          </td>
+          <td style="font-family:'DM Sans',sans-serif">{{ m.language }}</td>
+          <td>{{ m.duration_mins }}m</td>
+          <td>{{ m.release_date }}</td>
+          <td><span class="rating">★ {{ m.rating }}</span></td>
+          <td>
+            <form method="POST" action="/movies/delete/{{ m.movie_id }}"
+                  onsubmit="return confirm('Delete {{ m.title }}?')" style="display:inline">
+              <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">🎬</div>
+    <p>No movies found. Try a different search.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Add Movie Modal -->
+<div class="modal-overlay" id="addMovieModal">
+  <div class="modal">
+    <h2>Add New Movie</h2>
+    <form method="POST" action="/movies/add">
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" required placeholder="e.g. Interstellar">
+      </div>
+      <div class="form-group">
+        <label>Genre</label>
+        <input type="text" name="genre" required placeholder="e.g. SciFi">
+      </div>
+      <div class="form-group">
+        <label>Language</label>
+        <input type="text" name="language" required placeholder="e.g. English">
+      </div>
+      <div class="form-group">
+        <label>Duration (minutes)</label>
+        <input type="number" name="duration_mins" required placeholder="169">
+      </div>
+      <div class="form-group">
+        <label>Release Date</label>
+        <input type="date" name="release_date" required>
+      </div>
+      <div class="form-group">
+        <label>Rating (0–10)</label>
+        <input type="number" name="rating" step="0.1" min="0" max="10" required placeholder="8.5">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addMovieModal')">Cancel</button>
+        <button type="submit" class="btn btn-gold">Add Movie</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

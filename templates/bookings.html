@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Bookings{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-gold" onclick="openModal('addBookingModal')">+ New Booking</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- Status Summary Cards -->
+<div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap">
+  {% set status_colors = {'Confirmed': '#2ecc8a', 'Cancelled': '#e03c52', 'Pending': '#e8b84b'} %}
+  {% for st, count in status_counts.items() %}
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 20px;min-width:130px;border-top:2px solid {{ status_colors.get(st,'#7c6ff7') }}">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:{{ status_colors.get(st,'#7c6ff7') }}">{{ count }}</div>
+    <div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:2px">{{ st }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Filter -->
+<form method="GET" action="/bookings">
+  <div class="search-row">
+    <select name="status" onchange="this.form.submit()">
+      <option value="All" {% if selected_status == 'All' %}selected{% endif %}>All Status</option>
+      <option value="Confirmed" {% if selected_status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+      <option value="Cancelled"  {% if selected_status == 'Cancelled'  %}selected{% endif %}>Cancelled</option>
+      <option value="Pending"   {% if selected_status == 'Pending'   %}selected{% endif %}>Pending</option>
+    </select>
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-header">
+    <h3>Bookings <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans'">({{ bookings|length }} records)</span></h3>
+  </div>
+
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Customer</th>
+          <th>Movie</th>
+          <th>Show Date</th>
+          <th>Show Time</th>
+          <th>Seats</th>
+          <th>Amount</th>
+          <th>Booked On</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>#{{ b.booking_id }}</td>
+          <td style="font-family:'DM Sans',sans-serif">{{ b.customer }}</td>
+          <td style="font-family:'DM Sans',sans-serif;color:var(--gold)">{{ b.movie }}</td>
+          <td>{{ b.show_date }}</td>
+          <td>{{ b.show_time }}</td>
+          <td>{{ b.seats_booked }}</td>
+          <td style="color:var(--green)">₹{{ "%.2f"|format(b.total_amount|float) }}</td>
+          <td>{{ b.booking_date }}</td>
+          <td>
+            {% if b.status == 'Confirmed' %}
+              <span class="badge badge-confirmed">{{ b.status }}</span>
+            {% elif b.status == 'Cancelled' %}
+              <span class="badge badge-cancelled">{{ b.status }}</span>
+            {% else %}
+              <span class="badge badge-pending">{{ b.status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">◆</div>
+    <p>No bookings found.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- New Booking Modal -->
+<div class="modal-overlay" id="addBookingModal">
+  <div class="modal">
+    <h2>New Booking</h2>
+    <form method="POST" action="/bookings/add">
+      <div class="form-group">
+        <label>Customer ID</label>
+        <input type="number" name="customer_id" required placeholder="e.g. 42">
+      </div>
+      <div class="form-group">
+        <label>Show ID</label>
+        <input type="number" name="show_id" required placeholder="e.g. 101">
+      </div>
+      <div class="form-group">
+        <label>Seats to Book</label>
+        <input type="number" name="seats_booked" min="1" max="10" required placeholder="2">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status">
+          <option value="Confirmed">Confirmed</option>
+          <option value="Pending">Pending</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addBookingModal')">Cancel</button>
+        <button type="submit" class="btn btn-gold">Confirm Booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

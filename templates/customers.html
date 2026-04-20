@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Customers{% endblock %}
+{% block page_title %}Customers{% endblock %}
+
+{% block content %}
+
+<form method="GET" action="/customers">
+  <div class="search-row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name, city or email..." style="min-width:300px">
+    <button type="submit" class="btn btn-gold">Search</button>
+    {% if q %}<a href="/customers" class="btn btn-outline">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-header">
+    <h3>Customers <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans'">({{ customers|length }} records)</span></h3>
+  </div>
+
+  {% if customers %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>City</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.customer_id }}</td>
+          <td style="font-family:'DM Sans',sans-serif;font-weight:600;color:var(--text)">{{ c.name }}</td>
+          <td style="font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--muted)">{{ c.email }}</td>
+          <td>{{ c.phone }}</td>
+          <td>
+            <span style="background:rgba(74,158,255,0.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:0.78rem;font-family:'DM Sans',sans-serif">
+              {{ c.city }}
+            </span>
+          </td>
+          <td>{{ c.joined_date }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">◎</div>
+    <p>No customers found. Try a different search.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

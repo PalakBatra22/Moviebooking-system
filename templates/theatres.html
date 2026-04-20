@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Theatres{% endblock %}
+{% block page_title %}Theatres{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-gold" onclick="openModal('addTheatreModal')">+ Add Theatre</button>
+{% endblock %}
+
+{% block content %}
+
+<form method="GET" action="/theatres">
+  <div class="search-row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or city..." style="min-width:280px">
+    <button type="submit" class="btn btn-gold">Search</button>
+    {% if q %}<a href="/theatres" class="btn btn-outline">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="table-card">
+  <div class="table-header">
+    <h3>Theatres <span style="font-size:0.75rem;color:var(--muted);font-family:'DM Sans'">({{ theatres|length }} total)</span></h3>
+  </div>
+
+  {% if theatres %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Theatre Name</th>
+          <th>City</th>
+          <th>Total Seats</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in theatres %}
+        <tr>
+          <td>{{ t.theatre_id }}</td>
+          <td style="font-family:'DM Sans',sans-serif; font-weight:600; color:var(--gold)">{{ t.name }}</td>
+          <td style="font-family:'DM Sans',sans-serif">{{ t.city }}</td>
+          <td>
+            <span style="background:rgba(74,158,255,0.1);color:var(--blue);padding:3px 10px;border-radius:20px;font-size:0.8rem">
+              {{ t.total_seats }} seats
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">◉</div>
+    <p>No theatres found.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Add Theatre Modal -->
+<div class="modal-overlay" id="addTheatreModal">
+  <div class="modal">
+    <h2>Add New Theatre</h2>
+    <form method="POST" action="/theatres/add">
+      <div class="form-group">
+        <label>Theatre Name</label>
+        <input type="text" name="name" required placeholder="e.g. PVR Phoenix Mall Mumbai">
+      </div>
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" name="city" required placeholder="e.g. Mumbai">
+      </div>
+      <div class="form-group">
+        <label>Total Seats</label>
+        <input type="number" name="total_seats" required placeholder="250">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('addTheatreModal')">Cancel</button>
+        <button type="submit" class="btn btn-gold">Add Theatre</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
